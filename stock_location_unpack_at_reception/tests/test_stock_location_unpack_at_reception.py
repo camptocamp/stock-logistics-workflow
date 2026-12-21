@@ -43,8 +43,8 @@ class TestStockLocationUnpackAtReception(BaseCommon):
     def _make_chained_transfers(self, qty, location_mid=None):
         """Send qty from stock to a location, chained to a receipt from it.
 
-        The delivery is packed in a box on a pallet, as a WMS confirmation
-        does, and validated.
+        The delivery is packed in a box, as a WMS confirmation does, and
+        validated.
         """
         location_mid = location_mid or self.transit_location
         delivery = self.env["stock.picking"].create(
@@ -55,6 +55,7 @@ class TestStockLocationUnpackAtReception(BaseCommon):
                 "move_ids": [
                     Command.create(
                         {
+                            "name": self.product.name,
                             "product_id": self.product.id,
                             "product_uom_qty": qty,
                             "location_id": self.stock_location.id,
@@ -72,6 +73,7 @@ class TestStockLocationUnpackAtReception(BaseCommon):
                 "move_ids": [
                     Command.create(
                         {
+                            "name": self.product.name,
                             "product_id": self.product.id,
                             "product_uom_qty": qty,
                             "location_id": location_mid.id,
@@ -85,8 +87,8 @@ class TestStockLocationUnpackAtReception(BaseCommon):
         delivery.action_confirm()
         delivery.action_assign()
         receipt.action_confirm()
-        box = delivery.move_line_ids._put_in_pack(package_name="BOX-1")
-        delivery.move_line_ids.action_put_in_pack(package_name="PALLET-1")
+        # No package on package on 18.0: the box is the only package.
+        box = delivery._put_in_pack(delivery.move_line_ids)
         delivery.button_validate()
         return box, receipt
 
@@ -99,7 +101,7 @@ class TestStockLocationUnpackAtReception(BaseCommon):
         out of the package, which stays in that location.
 
         Scenario:
-            1. A transfer of 50 A in a box on a pallet to the transit location
+            1. A transfer of 50 A in a box to the transit location
                is validated, chained to a receipt from it.
         Expected:
             - The 50 A stay in the box in the transit location.
@@ -116,7 +118,6 @@ class TestStockLocationUnpackAtReception(BaseCommon):
                     "quantity": 50,
                     "package_id": box.id,
                     "result_package_id": False,
-                    "is_entire_pack": False,
                 }
             ],
         )
@@ -163,14 +164,29 @@ class TestStockLocationUnpackAtReception(BaseCommon):
         """A package added as a whole to a receipt from a location to unpack
         at reception is moved as a whole."""
         box, receipt = self._make_chained_transfers(50)
-        receipt.action_add_entire_packs(box.ids)
+        # No "Add package" action on 18.0: the user creates a package level,
+        # in place of the reserved line, and the moves are generated from it.
+        receipt.do_unreserve()
+        receipt.move_ids.write({"state": "draft"})
+        receipt.move_ids.unlink()
+        level = self.env["stock.package_level"].create(
+            {
+                "picking_id": receipt.id,
+                "package_id": box.id,
+                "location_id": box.location_id.id,
+                "location_dest_id": receipt.location_dest_id.id,
+                "company_id": receipt.company_id.id,
+            }
+        )
+        level._generate_moves()
+        receipt.action_confirm()
+        receipt.action_assign()
         self.assertRecordValues(
             receipt.move_line_ids,
             [
                 {
                     "package_id": box.id,
                     "result_package_id": box.id,
-                    "is_entire_pack": True,
                 }
             ],
         )
