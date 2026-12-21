@@ -30,7 +30,7 @@
         <field name="binding_view_types">form</field>
         <field name="state">code</field>
         <field
-            name="group_ids"
+            name="groups_id"
             eval="[Command.link(ref('stock.group_stock_manager'))]"
         />
         <field name="code">

@@ -156,6 +156,7 @@ class TestStockPickingBatchMovePosition(StockMovePositionCommon):
         new_move = self.env["stock.move"].create(
             {
                 "picking_id": out_picking_1.id,
+                "name": self.product_2.name,
                 "product_id": self.product_2.id,
                 "product_uom_qty": 10,
                 "product_uom": self.product_2.uom_id.id,

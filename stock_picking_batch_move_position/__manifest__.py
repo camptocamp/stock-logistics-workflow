@@ -5,7 +5,7 @@
 {
     "name": "Stock Picking Batch Move Position",
     "summary": "Adds the position of stock moves in their batch transfer",
-    "version": "19.0.1.0.0",
+    "version": "18.0.1.0.0",
     "category": "stock",
     "author": "Camptocamp, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/stock-logistics-workflow",
