@@ -42,6 +42,7 @@ class TestStockSplitOverReceipt(BaseCommon):
                 "move_ids": [
                     Command.create(
                         {
+                            "name": product.name,
                             "product_id": product.id,
                             "product_uom_qty": 1000,
                             "location_id": location.id,
@@ -77,11 +78,13 @@ class TestStockSplitOverReceipt(BaseCommon):
                     picking.move_ids,
                     [
                         {
+                            "name": self.product_a.name,
                             "product_id": self.product_a.id,
                             "product_uom_qty": 1000,
                             "quantity": received_a,
                         },
                         {
+                            "name": self.product_b.name,
                             "product_id": self.product_b.id,
                             "product_uom_qty": 500,
                             "quantity": 500,
