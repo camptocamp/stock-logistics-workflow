@@ -51,6 +51,7 @@ class StockMovePositionCommon(TransactionCase):
                 "move_ids": [
                     Command.create(
                         {
+                            "name": line_spec[0].name,
                             "product_id": line_spec[0].id,
                             "product_uom_qty": line_spec[1],
                             "product_uom": line_spec[0].uom_id.id,
